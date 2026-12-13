@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omnichannel decision intelligence</title>
+<meta name="claude:search" content="Multi-screen decision dashboard for an FMCG supply chain across general trade, modern trade, e-commerce and quick commerce: overview, strategy simulator, demand forecast, inventory health, supply risk, promotions and metric framework. Interactive mock-up built from a case dataset.">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1c1b18;--mute:#6b6a64;--line:#e4e2da;--ok:#1f7a4d;--bad:#b3261e;--warn:#9a6700;--acc:#2a5db0;
+--GT:#c2761b;--MT:#2a5db0;--ECOM:#7a3fa0;--QC:#1f8a7a}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#1f1f1c;--ink:#efede6;--mute:#a09e95;--line:#33322d;--ok:#5fcf93;--bad:#ff8a80;--warn:#e8b64a;--acc:#7aa6ee;
+--GT:#e8a04a;--MT:#7aa6ee;--ECOM:#c496e6;--QC:#55c9b8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.sub{color:var(--mute);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+nav{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--bg);padding:8px 0;margin:0 0 12px;border-bottom:1px solid var(--line);z-index:5}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:14px;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab{display:none}.tab.on{display:block}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.tiles{grid-template-columns:1fr}}
+.tile{border:1px solid var(--line);border-radius:10px;padding:12px;border-top:4px solid var(--c)}
+.tile h3{margin:0 0 6px;font-size:15px}.tile .m{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}.tile .m span:first-child{color:var(--mute)}
+.alert{font-size:13px;margin-top:8px;padding:6px 8px;border-radius:6px;background:var(--bg)}
+.hm td{text-align:center;font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:6px 0}
+select{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.note{font-size:12px;color:var(--mute);margin:8px 0 0}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}@media(max-width:760px){.kv{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Omnichannel decision intelligence</h1>
+<p class="sub">Mock-up built on the case dataset (Jan 2024 – Dec 2025). <span class="tag">Model figures, not a live feed</span></p>
+<nav id="nav"></nav>
+<div class="tab" id="t-sim">
+
+<style>
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button.pre{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button.pre.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.sl{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;margin:6px 0}
+.sl input{width:100%}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.sl{grid-template-columns:70px 1fr 56px}}
+.k{font-size:12px;color:var(--mute)}
+</style>
+<section class="card">
+<h2>1 · Choose a planning strategy</h2>
+<div class="row" id="presets"></div>
+<div class="two">
+<div><div class="k" style="margin-bottom:4px">Inventory cover target (weeks of demand)</div><div id="covers"></div></div>
+<div><div class="k" style="margin-bottom:4px">Fulfilment fix: fill-rate points added by process, not stock</div><div id="fixes"></div>
+</div>
+</div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;margin:2px 0}
+.d{font-size:12px}.pos{color:var(--ok)}.neg{color:var(--bad)}
+</style>
+<section class="card">
+<h2>2 · Enterprise result vs status quo</h2>
+<div class="kpis" id="kpis"></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--mute);font-weight:600}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.tw{overflow-x:auto}
+</style>
+<section class="card">
+<h2>3 · Channel scorecard and guardrails</h2>
+<div class="tw"><table id="tbl"></table></div>
+<p class="k" style="margin:8px 0 0">Guardrail: stock cover must stay at or above the need from supplier lead-time variability (about 3 weeks at 95% service, a management choice). Fill rate is held at today’s level unless a fulfilment fix is set.</p>
+</section>
+
+<style>svg text{fill:var(--mute);font:11px system-ui}.two2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.two2{grid-template-columns:1fr}}</style>
+<section class="card">
+<div class="two2">
+<div><h2>4 · Why stock does not buy service</h2><div id="curve"></div>
+<p class="k" style="margin:4px 0 0">Measured fill rate by stock-cover bin (SKU-month data, six equal bins per channel): flat or falling as cover rose. Nothing is assumed below need; those cases are flagged as breaches.</p></div>
+<div><h2>5 · Where each rupee of stock earns most</h2><div id="gm"></div>
+<p class="k" style="margin:4px 0 0">Bars: GMROI (annual contribution ÷ inventory at cost). Money should move from short bars to long bars.</p></div>
+</div>
+</section>
+
+<section class="card">
+<h2>6 · Decision logic</h2>
+<div id="logic"></div>
+</section>
+
+<section class="card">
+<h2>Sources and assumptions</h2>
+<ul class="k" style="margin:0;padding-left:18px">
+<li>Demand: two-year average weekly ordered units from cleaned order lines (74,725 lines after de-duplication, channel labels unified).</li>
+<li>Contribution per unit: file 07’s own Contribution_Margin_Pct × reference net price, weighted by delivered mix; indicative only.</li>
+<li>Inventory value: weeks of cover × weekly demand × average unit cost by channel (inventory snapshots).</li>
+<li>Fill rate today: delivered ÷ ordered units. No carrying cost is applied; contribution is shown as in file 07.</li>
+<li>Cover need = L + z·√(L·σd² + σL²) with L and σL from closed POs; z = 1.645 (95% service) is a management choice. Common cut applies one percentage to every channel so the same stock is released as in the differentiated plan.</li>
+</ul>
+</section>
+</div>
+
+<div class="tab" id="t-over">
+<section class="card"><h2>Channel control tower · annualized two-year average</h2><div class="tiles" id="tiles"></div>
+<p class="note">Cover need comes from supplier lead-time variability. Signals combine fill rate, cover, margin and forecast error.</p></section>
+<section class="card"><h2>What management should do this quarter</h2><ol id="actions" style="margin:0;padding-left:20px"></ol></section>
+</div>
+
+<div class="tab" id="t-fc">
+<section class="card"><h2>Demand forecast · next 13 weeks (Jan–Mar 2026)</h2>
+<div class="row"><select id="fcsel"></select></div>
+<div id="fcchart"></div>
+<div class="legend"><span>━ actual weekly ordered units</span><span>┅ forecast</span><span>▒ 80% range (from backtest errors)</span></div>
+<div id="fckpi" class="kv" style="margin-top:8px"></div></section>
+<section class="card"><h2>Model evaluation · rolling backtest, 13-week horizon (WAPE, lower is better)</h2><div class="tw"><table id="bttbl"></table></div>
+<p class="note">4 rolling test windows per channel. Seasonal models lose because two years is too short to learn yearly seasonality. The best level model is used per channel.</p></section>
+</div>
+
+<div class="tab" id="t-inv">
+<section class="card"><h2>Stock-outs and stock health by month</h2>
+<div class="two2"><div><div class="k">Share of SKU-location snapshots with zero available stock</div><div id="zchart"></div></div>
+<div><div class="k">Blocked plus expired stock, % of closing stock</div><div id="bchart"></div></div></div>
+<div class="legend" id="invleg"></div></section>
+<section class="card"><h2>Cover today vs planned</h2><div class="tw"><table id="covtbl"></table></div>
+<p class="note">Cover = available stock ÷ weekly demand. Safety requirement is 3 weeks (see Supply risk).</p></section>
+</div>
+
+<div class="tab" id="t-sup">
+<section class="card"><h2>Replenishment reliability · closed purchase orders</h2><div class="kv" id="supkpi"></div></section>
+<section class="card"><h2>Buffer calculator: how much cover does supply variability force?</h2>
+<div class="two"><div>
+<div class="sl"><span class="k">Service level</span><input type="range" id="zsl" min="90" max="99" step="1" value="95"><span id="zslv"></span></div>
+<div class="sl"><span class="k">Mean lead time</span><input type="range" id="lt" min="3" max="20" step="0.5" value="10.2"><span id="ltv"></span></div>
+<div class="sl"><span class="k">Lead-time std dev</span><input type="range" id="lsd" min="0" max="10" step="0.1" value="6.1"><span id="lsdv"></span></div>
+<div class="sl"><span class="k">Demand CV (weekly)</span><input type="range" id="cv" min="5" max="40" step="1" value="20"><span id="cvv"></span></div>
+</div><div id="bufout"></div></div>
+<p class="note">Safety stock = z × √(L × σd² + d² × σL²), in weeks of demand. Defaults come from closed POs (mean 10.2 days, std 6.1 days) and weekly demand variation.</p></section>
+<section class="card"><h2>Suppliers ranked by late share</h2><div class="tw"><table id="suptbl"></table></div>
+<p class="note">All suppliers look similar. The disruption flag, not the supplier, is what separates good and bad orders.</p></section>
+</div>
+
+<div class="tab" id="t-promo">
+<section class="card"><h2>Promotion lift by channel and mechanic</h2><div class="tw"><table class="hm" id="pmtbl"></table></div>
+<p class="note" id="pmnote"></p></section>
+<section class="card"><h2>How to plan around promotions</h2><ul id="pmact" style="margin:0;padding-left:18px"></ul></section>
+</div>
+
+<div class="tab" id="t-fw">
+<section class="card"><h2>Metric hierarchy</h2><div class="tw"><table id="fwtbl"></table></div></section>
+<section class="card"><h2>Metric values by channel (from the data)</h2><div class="tw"><table id="wtbl"></table></div>
+<p class="note">No weights are used: tiers set the reading order (guardrails, then net contribution, then GMROI).</p></section>
+<section class="card"><h2>How the metrics move together</h2><div class="tw"><table id="intbl"></table></div></section>
+</div>
+</div>
+<script>
+var DATA={"weeks": ["2024-01-01", "2024-01-08", "2024-01-15", "2024-01-22", "2024-01-29", "2024-02-05", "2024-02-12", "2024-02-19", "2024-02-26", "2024-03-04", "2024-03-11", "2024-03-18", "2024-03-25", "2024-04-01", "2024-04-08", "2024-04-15", "2024-04-22", "2024-04-29", "2024-05-06", "2024-05-13", "2024-05-20", "2024-05-27", "2024-06-03", "2024-06-10", "2024-06-17", "2024-06-24", "2024-07-01", "2024-07-08", "2024-07-15", "2024-07-22", "2024-07-29", "2024-08-05", "2024-08-12", "2024-08-19", "2024-08-26", "2024-09-02", "2024-09-09", "2024-09-16", "2024-09-23", "2024-09-30", "2024-10-07", "2024-10-14", "2024-10-21", "2024-10-28", "2024-11-04", "2024-11-11", "2024-11-18", "2024-11-25", "2024-12-02", "2024-12-09", "2024-12-16", "2024-12-23", "2024-12-30", "2025-01-06", "2025-01-13", "2025-01-20", "2025-01-27", "2025-02-03", "2025-02-10", "2025-02-17", "2025-02-24", "2025-03-03", "2025-03-10", "2025-03-17", "2025-03-24", "2025-03-31", "2025-04-07", "2025-04-14", "2025-04-21", "2025-04-28", "2025-05-05", "2025-05-12", "2025-05-19", "2025-05-26", "2025-06-02", "2025-06-09", "2025-06-16", "2025-06-23", "2025-06-30", "2025-07-07", "2025-07-14", "2025-07-21", "2025-07-28", "2025-08-04", "2025-08-11", "2025-08-18", "2025-08-25", "2025-09-01", "2025-09-08", "2025-09-15", "2025-09-22", "2025-09-29", "2025-10-06", "2025-10-13", "2025-10-20", "2025-10-27", "2025-11-03", "2025-11-10", "2025-11-17", "2025-11-24", "2025-12-01", "2025-12-08", "2025-12-15", "2025-12-22"], "act": {"ECOM": [1052, 915, 953, 971, 1309, 1005, 940, 1163, 1220, 1056, 1175, 1207, 1204, 1305, 1342, 1383, 1618, 1798, 1602, 1712, 1599, 1705, 1462, 2040, 1723, 1935, 1451, 1704, 1651, 1710, 1643, 1709, 1665, 1595, 2045, 1755, 1615, 1441, 1521, 1951, 2244, 2187, 1884, 1672, 1784, 1703, 1911, 1730, 2017, 1585, 1964, 1631, 1579, 1783, 1622, 1725, 1666, 1610, 1840, 1943, 2036, 1935, 1900, 2016, 1799, 2102, 2044, 1998, 2316, 2152, 2037, 2062, 2247, 2203, 2137, 2281, 2073, 1867, 2115, 2336, 2020, 2043, 1814, 1817, 2278, 1712, 2066, 1622, 1899, 1884, 1896, 2160, 2274, 2072, 2038, 2228, 1976, 2119, 1984, 1804, 1771, 1718, 1647, 1703], "GT": [663, 784, 726, 663, 706, 820, 870, 751, 834, 872, 1024, 871, 1149, 943, 1006, 1046, 1393, 1182, 1091, 1247, 1138, 1205, 1432, 1239, 1256, 1196, 1300, 1217, 1126, 1236, 1303, 1459, 1338, 1298, 1471, 1364, 1448, 1153, 1215, 1437, 1547, 1414, 1528, 1534, 1359, 1340, 1582, 1299, 1133, 1288, 1215, 1212, 1155, 1214, 1248, 1434, 1341, 1330, 1266, 1369, 1239, 1483, 1411, 1524, 1313, 1441, 1582, 1724, 1881, 1771, 1742, 1684, 1820, 1614, 1728, 1661, 1645, 1873, 1622, 1615, 1484, 1463, 1651, 1401, 1398, 1643, 1279, 1251, 1491, 1421, 1256, 1554, 1751, 1589, 1718, 1381, 1530, 1529, 1551, 1362, 1465, 1280, 1296, 1399], "MT": [1683, 1637, 1953, 1724, 1622, 1670, 1803, 1548, 2263, 2052, 2354, 2129, 2127, 1969, 2661, 1926, 3231, 2331, 3270, 3466, 3000, 3542, 3737, 3441, 3442, 2251, 2997, 2132, 3070, 3128, 3435, 2022, 3676, 3693, 3692, 2828, 3470, 3315, 2460, 3725, 4118, 4795, 3300, 3639, 3787, 3462, 3571, 4046, 3277, 3137, 3367, 3317, 2533, 2724, 2537, 2996, 2824, 3409, 3248, 3395, 3148, 2711, 4164, 3212, 3469, 4022, 3110, 3788, 3293, 4018, 3229, 5186, 3590, 3668, 4031, 5334, 3188, 3645, 3972, 3482, 3710, 3687, 2997, 4112, 3945, 3489, 2895, 2971, 3881, 3336, 3550, 4205, 3462, 4633, 4078, 3732, 3391, 3303, 3925, 4067, 3241, 3005, 3725, 3865], "QC": [1268, 1239, 1291, 1335, 1056, 1476, 1278, 1337, 1571, 1740, 1658, 1563, 1717, 1753, 1659, 1599, 2230, 2024, 2347, 2265, 2271, 2244, 2130, 2017, 2564, 2345, 2258, 2132, 2187, 2285, 2345, 2097, 2377, 2506, 2516, 2482, 2446, 2312, 2368, 2679, 2846, 2668, 2399, 2833, 2688, 2375, 2821, 2875, 2113, 2322, 2247, 2025, 2425, 2299, 2412, 2122, 2144, 2446, 2400, 2196, 2494, 2379, 2534, 2683, 2514, 2534, 2537, 2920, 2899, 2738, 2751, 2773, 2727, 2881, 2709, 3098, 2774, 2915, 2883, 2473, 2618, 2557, 2884, 2783, 2843, 2873, 2890, 2658, 2397, 2381, 2198, 2753, 2625, 2751, 2709, 3061, 2616, 2430, 2628, 2576, 2142, 2277, 2104, 2385]}, "fc": {"ECOM": {"weeks": ["2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23"], "f": [1753, 1754, 1755, 1756, 1757, 1757, 1758, 1759, 1759, 1760, 1761, 1761, 1762], "lo": [1529, 1325, 1478, 1448, 1534, 1256, 1469, 1391, 1572, 1364, 1565, 1550, 1612], "hi": [1978, 2183, 2032, 2064, 1979, 2259, 2047, 2127, 1947, 2156, 1957, 1972, 1912], "model": "Holt damped"}, "GT": {"weeks": ["2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23"], "f": [1360, 1360, 1360, 1360, 1360, 1360, 1360, 1360, 1360, 1360, 1360, 1360, 1360], "lo": [1176, 1107, 1002, 1082, 983, 1111, 1036, 1186, 937, 1070, 1118, 1160, 1007], "hi": [1544, 1613, 1718, 1638, 1737, 1609, 1684, 1534, 1783, 1650, 1602, 1560, 1713], "model": "Naive (4wk avg)"}, "MT": {"weeks": ["2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23"], "f": [3607, 3608, 3608, 3609, 3609, 3609, 3609, 3609, 3609, 3609, 3610, 3610, 3610], "lo": [2991, 2684, 3316, 2632, 2644, 2900, 3396, 2781, 2683, 2652, 3488, 2700, 3139], "hi": [4222, 4531, 3901, 4585, 4574, 4318, 3822, 4438, 4535, 4567, 3731, 4519, 4081], "model": "Holt damped"}, "QC": {"weeks": ["2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23"], "f": [2227, 2227, 2227, 2227, 2227, 2227, 2227, 2227, 2227, 2227, 2227, 2227, 2227], "lo": [1888, 1872, 1849, 1778, 1712, 1879, 2053, 2093, 1945, 1988, 1950, 1878, 1810], "hi": [2566, 2582, 2605, 2676, 2742, 2575, 2401, 2361, 2509, 2466, 2504, 2576, 2644], "model": "Naive (4wk avg)"}}, "bt": {"Ensemble (SNaive+TrendFourier+Holt)": {"ECOM": 0.168, "GT": 0.228, "MT": 0.201, "QC": 0.214}, "GBM (recursive)": {"ECOM": 0.099, "GT": 0.168, "MT": 0.121, "QC": 0.122}, "Holt damped": {"ECOM": 0.094, "GT": 0.136, "MT": 0.117, "QC": 0.098}, "Naive (4wk avg)": {"ECOM": 0.096, "GT": 0.119, "MT": 0.128, "QC": 0.085}, "Seasonal naive x YoY": {"ECOM": 0.216, "GT": 0.29, "MT": 0.299, "QC": 0.277}, "Trend+Fourier (log)": {"ECOM": 0.256, "GT": 0.326, "MT": 0.313, "QC": 0.341}}, "sup": [{"Supplier_ID": "SUP014", "pos": 667.0, "late": 0.463, "disr": 0.081, "dev": 0.838, "sd": 6.396, "base": 9.883, "fr": 0.875}, {"Supplier_ID": "SUP013", "pos": 721.0, "late": 0.451, "disr": 0.097, "dev": 1.061, "sd": 6.282, "base": 9.644, "fr": 0.876}, {"Supplier_ID": "SUP016", "pos": 643.0, "late": 0.449, "disr": 0.079, "dev": 0.813, "sd": 6.093, "base": 9.362, "fr": 0.872}, {"Supplier_ID": "SUP009", "pos": 688.0, "late": 0.445, "disr": 0.092, "dev": 0.869, "sd": 6.257, "base": 9.001, "fr": 0.874}, {"Supplier_ID": "SUP011", "pos": 721.0, "late": 0.438, "disr": 0.089, "dev": 0.716, "sd": 6.008, "base": 9.524, "fr": 0.874}, {"Supplier_ID": "SUP002", "pos": 660.0, "late": 0.438, "disr": 0.089, "dev": 0.906, "sd": 6.249, "base": 9.603, "fr": 0.876}, {"Supplier_ID": "SUP004", "pos": 676.0, "late": 0.432, "disr": 0.101, "dev": 0.834, "sd": 6.478, "base": 9.754, "fr": 0.876}, {"Supplier_ID": "SUP006", "pos": 657.0, "late": 0.431, "disr": 0.076, "dev": 0.828, "sd": 6.136, "base": 9.396, "fr": 0.871}, {"Supplier_ID": "SUP010", "pos": 738.0, "late": 0.43, "disr": 0.102, "dev": 0.783, "sd": 5.936, "base": 9.23, "fr": 0.876}, {"Supplier_ID": "SUP008", "pos": 655.0, "late": 0.429, "disr": 0.09, "dev": 0.794, "sd": 6.083, "base": 9.388, "fr": 0.874}, {"Supplier_ID": "SUP015", "pos": 663.0, "late": 0.421, "disr": 0.086, "dev": 0.597, "sd": 6.052, "base": 9.722, "fr": 0.875}, {"Supplier_ID": "SUP019", "pos": 646.0, "late": 0.416, "disr": 0.073, "dev": 0.57, "sd": 6.156, "base": 9.548, "fr": 0.879}, {"Supplier_ID": "SUP012", "pos": 686.0, "late": 0.415, "disr": 0.079, "dev": 0.587, "sd": 5.778, "base": 9.539, "fr": 0.877}, {"Supplier_ID": "SUP003", "pos": 744.0, "late": 0.41, "disr": 0.074, "dev": 0.617, "sd": 6.261, "base": 9.726, "fr": 0.878}, {"Supplier_ID": "SUP007", "pos": 676.0, "late": 0.41, "disr": 0.064, "dev": 0.481, "sd": 5.743, "base": 9.331, "fr": 0.875}, {"Supplier_ID": "SUP005", "pos": 663.0, "late": 0.409, "disr": 0.065, "dev": 0.529, "sd": 6.328, "base": 9.425, "fr": 0.877}, {"Supplier_ID": "SUP001", "pos": 683.0, "late": 0.404, "disr": 0.073, "dev": 0.57, "sd": 6.149, "base": 9.59, "fr": 0.877}, {"Supplier_ID": "SUP018", "pos": 712.0, "late": 0.402, "disr": 0.066, "dev": 0.517, "sd": 5.75, "base": 9.576, "fr": 0.872}, {"Supplier_ID": "SUP020", "pos": 709.0, "late": 0.391, "disr": 0.058, "dev": 0.34, "sd": 6.064, "base": 9.811, "fr": 0.875}, {"Supplier_ID": "SUP017", "pos": 681.0, "late": 0.38, "disr": 0.076, "dev": 0.413, "sd": 5.87, "base": 9.645, "fr": 0.879}], "po": {"late": 0.424, "dev_disr": 8.64, "dev_ok": -0.01, "disr_share": 0.081, "fr": 0.875, "open": 203}, "inv": {"ECOM": {"m": ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"], "zero": [0.061, 0.071, 0.034, 0.038, 0.05, 0.044, 0.068, 0.075, 0.065, 0.056, 0.083, 0.081, 0.053, 0.053, 0.036, 0.056, 0.076, 0.066, 0.061, 0.047, 0.06, 0.064, 0.096, 0.048], "bx": [0.053, 0.054, 0.052, 0.051, 0.051, 0.057, 0.051, 0.055, 0.052, 0.053, 0.06, 0.056, 0.053, 0.053, 0.054, 0.057, 0.053, 0.054, 0.048, 0.052, 0.057, 0.054, 0.051, 0.055]}, "GT": {"m": ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"], "zero": [0.084, 0.057, 0.063, 0.04, 0.057, 0.056, 0.099, 0.044, 0.057, 0.05, 0.061, 0.048, 0.062, 0.027, 0.083, 0.03, 0.062, 0.078, 0.064, 0.047, 0.06, 0.036, 0.07, 0.031], "bx": [0.057, 0.053, 0.053, 0.053, 0.048, 0.058, 0.053, 0.049, 0.053, 0.056, 0.054, 0.051, 0.053, 0.051, 0.051, 0.053, 0.052, 0.052, 0.055, 0.054, 0.055, 0.052, 0.058, 0.055]}, "MT": {"m": ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"], "zero": [0.045, 0.047, 0.049, 0.05, 0.055, 0.057, 0.071, 0.086, 0.06, 0.068, 0.052, 0.077, 0.06, 0.045, 0.071, 0.026, 0.036, 0.056, 0.05, 0.049, 0.041, 0.038, 0.077, 0.063], "bx": [0.055, 0.047, 0.052, 0.053, 0.054, 0.054, 0.054, 0.054, 0.056, 0.057, 0.054, 0.056, 0.055, 0.052, 0.056, 0.052, 0.054, 0.053, 0.05, 0.055, 0.053, 0.055, 0.053, 0.055]}, "QC": {"m": ["2024-01", "2024-02", "2024-03", "2024-04", "2024-05", "2024-06", "2024-07", "2024-08", "2024-09", "2024-10", "2024-11", "2024-12", "2025-01", "2025-02", "2025-03", "2025-04", "2025-05", "2025-06", "2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"], "zero": [0.08, 0.06, 0.076, 0.061, 0.079, 0.068, 0.069, 0.062, 0.08, 0.072, 0.07, 0.073, 0.069, 0.063, 0.078, 0.081, 0.07, 0.064, 0.08, 0.077, 0.07, 0.074, 0.077, 0.081], "bx": [0.05, 0.05, 0.05, 0.05, 0.052, 0.051, 0.049, 0.049, 0.051, 0.048, 0.051, 0.051, 0.05, 0.051, 0.05, 0.052, 0.048, 0.051, 0.052, 0.048, 0.05, 0.05, 0.05, 0.051]}}, "promo_ch": {"ECOM": 0.57, "GT": 0.17, "MT": 0.35, "QC": 0.28}, "promo_type": {"Bundle": 0.36, "Cashback": 0.24, "Feature Placement": 0.27, "Price Discount": 0.46, "Visibility": 0.15}, "promo_n": 294, "promo_ct": {"ECOM": {"Bundle": 0.38, "Cashback": 0.39, "Feature Placement": 0.85, "Price Discount": 0.64, "Visibility": 0.03}, "GT": {"Bundle": 0.34, "Cashback": 0.34, "Feature Placement": -0.11, "Price Discount": -0.04, "Visibility": 0.03}, "MT": {"Bundle": 0.62, "Cashback": -0.05, "Feature Placement": 0.43, "Price Discount": 0.59, "Visibility": 0.16}, "QC": {"Bundle": 0.22, "Cashback": 0.27, "Feature Placement": 0.06, "Price Discount": 0.57, "Visibility": 0.15}}};
+
+var CH=['GT','MT','ECOM','QC'];
+var C={GT:{w:1335,cm:28.6394,uc:75.7119,fill:0.8869,cover:7.4073,req:2.9509},
+MT:{w:3225,cm:20.5304,uc:74.8977,fill:0.9391,cover:3.1507,req:2.9716},
+ECOM:{w:1761,cm:9.9824,uc:75.5276,fill:0.9087,cover:5.7240,req:2.9457},
+QC:{w:2346,cm:4.4264,uc:75.5981,fill:0.8757,cover:7.0938,req:2.9452}};
+var NAME={GT:'General Trade',MT:'Modern Trade',ECOM:'E-commerce',QC:'Quick Commerce'};
+var P={'Status quo':{GT:7.4073,MT:3.1507,ECOM:5.7240,QC:7.0938},'Common cut (same % in every channel)':{GT:4.0512,MT:1.7232,ECOM:3.1306,QC:3.8798},'Differentiated (each to its need)':{GT:2.9509,MT:2.9716,ECOM:2.9457,QC:2.9452}};
+var st={cover:Object.assign({},P['Status quo']),fix:{GT:0,MT:0,ECOM:0,QC:0},carry:0};
+function fill(c,cov,fix){return C[c].fill+fix/100}
+function calc(cov,fix,carry){var o={},T={cm:0,inv:0,net:0,ord:0,del:0};
+ CH.forEach(function(c){var k=C[c],f=fill(c,cov[c],fix[c]),dem=k.w*52,cm=dem*f*k.cm,inv=cov[c]*k.w*k.uc,net=cm-carry*inv;
+  o[c]={f:f,cm:cm,inv:inv,net:net,g:cm/inv};T.cm+=cm;T.inv+=inv;T.net+=net;T.ord+=dem;T.del+=dem*f});
+ T.g=T.cm/T.inv;T.f=T.del/T.ord;return {ch:o,t:T}}
+var L=function(x){return '₹'+(x/1e5).toFixed(1)+' L'};var K=function(x){return '₹'+(x/1e3).toFixed(1)+'k'};
+var pct=function(x){return (x*100).toFixed(1)+'%'};
+function build(){
+ var pr=document.getElementById('presets');
+ Object.keys(P).forEach(function(n){var b=document.createElement('button');b.className='pre';b.textContent=n;b.onclick=function(){st.cover=Object.assign({},P[n]);st.fix={GT:0,MT:0,ECOM:0,QC:0};sync();render(n)};pr.appendChild(b)});
+ var cv=document.getElementById('covers'),fx=document.getElementById('fixes');
+ CH.forEach(function(c){
+  cv.insertAdjacentHTML('beforeend','<div class="sl"><span><i class="dot" style="background:var(--'+c+')"></i>'+c+'</span><input type="range" id="cv'+c+'" min="1" max="10" step="0.1"><span id="cvv'+c+'"></span></div>');
+  fx.insertAdjacentHTML('beforeend','<div class="sl"><span><i class="dot" style="background:var(--'+c+')"></i>'+c+'</span><input type="range" id="fx'+c+'" min="0" max="8" step="0.5"><span id="fxv'+c+'"></span></div>');
+  document.getElementById('cv'+c).oninput=function(e){st.cover[c]=+e.target.value;render()};
+  document.getElementById('fx'+c).oninput=function(e){st.fix[c]=+e.target.value;render()}});
+ sync();render('Status quo')}
+function sync(){CH.forEach(function(c){document.getElementById('cv'+c).value=st.cover[c];document.getElementById('fx'+c).value=st.fix[c]})}
+function dl(v,base,fmt,goodUp){var d=v-base;if(Math.abs(d)<1e-9)return '<span class="d k">same as status quo</span>';
+ var good=goodUp?d>0:d<0;return '<span class="d '+(good?'pos':'neg')+'">'+(d>0?'▲ ':'▼ ')+fmt(Math.abs(d))+' vs status quo</span>'}
+function render(active){
+ CH.forEach(function(c){document.getElementById('cvv'+c).textContent=st.cover[c].toFixed(1)+' wk';document.getElementById('fxv'+c).textContent='+'+st.fix[c].toFixed(1)+' pt'});
+ var cur=calc(st.cover,st.fix,st.carry),base=calc(P['Status quo'],{GT:0,MT:0,ECOM:0,QC:0},st.carry);
+ if(active){Array.prototype.forEach.call(document.querySelectorAll('button.pre'),function(b){b.classList.toggle('on',b.textContent===active)})}
+ else Array.prototype.forEach.call(document.querySelectorAll('button.pre'),function(b){b.classList.remove('on')});
+ var t=cur.t,b=base.t;
+ document.getElementById('kpis').innerHTML=
+  '<div class="kpi"><span class="k">Contribution / yr (file 07 margin)</span><b>'+L(t.net)+'</b>'+dl(t.net,b.net,L,true)+'</div>'+
+  '<div class="kpi"><span class="k">GMROI</span><b>'+t.g.toFixed(2)+'</b>'+dl(t.g,b.g,function(x){return x.toFixed(2)},true)+'</div>'+
+  '<div class="kpi"><span class="k">Inventory at cost</span><b>'+L(t.inv)+'</b>'+dl(t.inv,b.inv,L,false)+'</div>'+
+  '<div class="kpi"><span class="k">Fill rate (volume-weighted)</span><b>'+pct(t.f)+'</b>'+dl(t.f,b.f,function(x){return (x*100).toFixed(1)+' pts'},true)+'</div>';
+ var h='<tr><th>Channel</th><th>Cover</th><th>Fill</th><th>Cover need</th><th>GMROI</th><th>Inventory</th><th>Contribution</th><th>Value of +1 fill pt</th><th>Cover guardrail</th></tr>';
+ CH.forEach(function(c){var r=cur.ch[c],k=C[c],v1=k.w*52*.01*k.cm,ok=st.cover[c]>=k.req-0.05;
+  h+='<tr><td><i class="dot" style="background:var(--'+c+')"></i>'+NAME[c]+'</td><td>'+st.cover[c].toFixed(1)+' wk</td><td>'+pct(r.f)+'</td><td>'+k.req.toFixed(1)+' wk</td><td>'+r.g.toFixed(2)+'</td><td>'+L(r.inv)+'</td><td>'+L(r.net)+'</td><td>'+K(v1)+' / yr</td><td class="'+(ok?'ok':'bad')+'">'+(ok?'Pass':'Breach')+'</td></tr>'});
+ document.getElementById('tbl').innerHTML=h;
+ curve();gm(cur);logic(cur,base)}
+function curve(){var B={ECOM:[93.2,93.1,92.1,91.5,91.6,90.8],GT:[91.6,91.6,90.6,89.4,89.2,87.9],MT:[95.1,95.7,95.3,95.7,95.1,96.3],QC:[90.9,90.0,89.3,88.2,87.2,87.1]};
+ var W=420,H=230,m={l:36,r:10,t:10,b:30},x=function(i){return m.l+i/5*(W-m.l-m.r)},y=function(v){return m.t+(1-(v-85)/15)*(H-m.t-m.b)};
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Fill rate by stock-cover bin for each channel">';
+ [85,90,95,100].forEach(function(v){s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="4" y="'+(y(v)+4)+'">'+v+'%</text>'});
+ s+='<text x="'+m.l+'" y="'+(H-10)+'">lowest cover</text><text x="'+(W-m.r)+'" y="'+(H-10)+'" text-anchor="end">highest cover</text>';
+ CH.forEach(function(c){var p='';B[c].forEach(function(v,i){p+=(i?'L':'M')+x(i)+','+y(v)});
+  s+='<path d="'+p+'" fill="none" stroke="var(--'+c+')" stroke-width="2"/>';B[c].forEach(function(v,i){s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3.5" fill="var(--'+c+')"/>'});
+  s+='<text x="'+(W-m.r-2)+'" y="'+(y(B[c][5])-6)+'" text-anchor="end" style="fill:var(--'+c+')">'+c+'</text>'});
+ document.getElementById('curve').innerHTML=s+'</svg>'}
+function gm(cur){var mx=Math.max.apply(null,CH.map(function(c){return cur.ch[c].g}))*1.1,s='<svg viewBox="0 0 420 230" width="100%" role="img" aria-label="GMROI by channel">';
+ CH.forEach(function(c,i){var g=cur.ch[c].g,w=g/mx*300,yy=18+i*50;
+  s+='<text x="0" y="'+(yy+18)+'">'+c+'</text><rect x="40" y="'+yy+'" width="'+w+'" height="28" rx="4" fill="var(--'+c+')"/><text x="'+(46+w)+'" y="'+(yy+19)+'" style="fill:var(--ink)">'+g.toFixed(2)+'</text>'});
+ document.getElementById('gm').innerHTML=s+'</svg>'}
+function logic(cur,base){var br=CH.filter(function(c){return st.cover[c]<C[c].req-0.05});
+ var dc=cur.t.cm-base.t.cm,rel=base.t.inv-cur.t.inv,risk=br.reduce(function(a,c){return a+cur.ch[c].cm},0);
+ var verdict=br.length?'Reject: '+br.join(', ')+' below the cover needed for 95% service. Contribution at risk (exposure, not a forecast): '+L(risk)+' a year.':(rel>0?'Accept: '+L(rel)+' of stock released, GMROI '+base.t.g.toFixed(2)+' → '+cur.t.g.toFixed(2)+', no guardrail breached. Contribution is held at today’s level because history shows no fill-rate gain from stock above need.':(rel<0?'Check: stock rises by '+L(-rel)+' with no measured fill gain; GMROI falls.':'No change versus status quo.'));
+ var h='<ol style="margin:0;padding-left:20px"><li><b>Guardrails.</b> Cover at or above each channel’s need: <b class="'+(br.length?'bad':'ok')+'">'+(br.length?'breach in '+br.join(', '):'pass')+'</b>.</li>'+
+ '<li><b>Net contribution.</b> '+L(cur.t.cm)+' a year ('+(dc>=0?'+':'−')+L(Math.abs(dc))+' vs status quo, from fulfilment fixes only).</li>'+
+ '<li><b>GMROI.</b> '+cur.t.g.toFixed(2)+' vs '+base.t.g.toFixed(2)+' status quo.</li>'+
+ '<li><b>Fill rate.</b> Close gaps with the fulfilment-fix sliders; one point a year is worth '+CH.map(function(c){return c+' '+K(C[c].w*52*.01*C[c].cm)}).join(', ')+'.</li>'+
+ '<li><b>Verdict.</b> '+verdict+'</li></ol>';
+ document.getElementById('logic').innerHTML=h}
+build();
+
+var TABS=[['over','Overview'],['sim','Strategy simulator'],['fc','Demand forecast'],['inv','Inventory health'],['sup','Supply risk'],['promo','Promotions'],['fw','Metric framework']];
+(function(){var n=document.getElementById('nav');TABS.forEach(function(t){var b=document.createElement('button');b.textContent=t[1];b.dataset.t=t[0];b.onclick=function(){show(t[0])};n.appendChild(b)})})();
+function show(id){TABS.forEach(function(t){document.getElementById('t-'+t[0]).classList.toggle('on',t[0]===id)});Array.prototype.forEach.call(document.querySelectorAll('nav button'),function(b){b.classList.toggle('on',b.dataset.t===id)});try{history.replaceState(null,'','#'+id)}catch(e){};window.scrollTo(0,0)}
+var NM={GT:'General Trade',MT:'Modern Trade',ECOM:'E-commerce',QC:'Quick Commerce'},CL=['GT','MT','ECOM','QC'];
+var colr=function(c){return 'var(--'+c+')'};
+// ---------- Overview
+var OV={GT:{dem:1335,fill:.887,gm:2.35,cov:7.41,tgt:3.0,mg:0.262,wape:.119,note:'Best margin per unit (₹28.6). Holds 7.4 weeks of cover against a need of 3.0: release stock, keep the fill effort.',lvl:'warn'},
+MT:{dem:3225,fill:.939,gm:4.25,cov:3.15,tgt:3.0,mg:0.202,wape:.117,note:'Highest return on stock, cover already at need. Protect it: a common cut would breach the guardrail.',lvl:'warn'},
+ECOM:{dem:1761,fill:.909,gm:1.09,cov:5.72,tgt:2.9,mg:0.093,wape:.094,note:'Thin margin. Trim cover to need and watch promotion return.',lvl:'ok'},
+QC:{dem:2346,fill:.876,gm:0.38,cov:7.09,tgt:2.9,mg:0.040,wape:.085,note:'Lowest margin and lowest GMROI yet 7.1 weeks of cover. Biggest stock release.',lvl:'bad'}};
+(function(){var h='';CL.forEach(function(c){var o=OV[c];h+='<div class="tile" style="--c:'+colr(c)+'"><h3>'+NM[c]+'</h3>'+
+ '<div class="m"><span>Weekly demand</span><b>'+o.dem.toLocaleString()+' units</b></div><div class="m"><span>Fill rate</span><b>'+(o.fill*100).toFixed(1)+'%</b></div>'+
+ '<div class="m"><span>GMROI</span><b>'+o.gm.toFixed(2)+'</b></div><div class="m"><span>Cover now → need</span><b>'+o.cov.toFixed(1)+' → '+o.tgt.toFixed(1)+' wk</b></div>'+
+ '<div class="m"><span>Contribution margin</span><b>'+(o.mg*100).toFixed(1)+'%</b></div><div class="m"><span>Forecast error (WAPE)</span><b>'+(o.wape*100).toFixed(1)+'%</b></div>'+
+ '<div class="alert '+o.lvl+'">'+o.note+'</div></div>'});document.getElementById('tiles').innerHTML=h;
+ var a=['Release ₹16.0 L of stock (45% of ₹35.3 L) by moving each channel to its cover need, mostly from QC (₹7.4 L), GT (₹4.5 L) and ECOM (₹3.7 L).','Do not cut MT: it has the highest GMROI (4.25) and sits at its need.','Close fill-rate gaps with fulfilment fixes, not stock: history shows extra cover does not lift fill rate.','Hold extra buffer only on orders flagged as supplier disruption (+8.6 days late), not on all suppliers.','Re-forecast weekly with level-based models; add a yearly pattern once a third year of data exists.'];
+ document.getElementById('actions').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')})();
+// ---------- Forecast
+(function(){var sel=document.getElementById('fcsel');['ALL'].concat(CL).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=c==='ALL'?'All channels':NM[c];sel.appendChild(o)});sel.onchange=drawFc;drawFc();
+ var m=Object.keys(DATA.bt),h='<tr><th>Model</th>'+CL.map(function(c){return '<th>'+c+'</th>'}).join('')+'</tr>';
+ m.forEach(function(n){h+='<tr><td>'+n+'</td>'+CL.map(function(c){var best=Math.min.apply(null,m.map(function(x){return DATA.bt[x][c]}));var v=DATA.bt[n][c];return '<td class="'+(v===best?'ok':'')+'" style="'+(v===best?'font-weight:700':'')+'">'+(v*100).toFixed(1)+'%</td>'}).join('')+'</tr>'});
+ document.getElementById('bttbl').innerHTML=h})();
+function drawFc(){var c=document.getElementById('fcsel').value,keys=c==='ALL'?CL:[c];
+ var N=52,act=DATA.weeks.slice(-N).map(function(_,i){return keys.reduce(function(s,k){return s+DATA.act[k][DATA.weeks.length-N+i]},0)});
+ var f=[0,0,0,0,0,0,0,0,0,0,0,0,0].map(function(_,i){return keys.reduce(function(s,k){return s+DATA.fc[k].f[i]},0)});
+ var lo=f.map(function(_,i){return keys.reduce(function(s,k){return s+DATA.fc[k].lo[i]},0)}),hi=f.map(function(_,i){return keys.reduce(function(s,k){return s+DATA.fc[k].hi[i]},0)});
+ var W=760,H=280,m={l:46,r:10,t:10,b:30},tot=N+13,mx=Math.max.apply(null,act.concat(hi))*1.08,mn=0;
+ var x=function(i){return m.l+i/(tot-1)*(W-m.l-m.r)},y=function(v){return m.t+(1-(v-mn)/(mx-mn))*(H-m.t-m.b)};
+ var col=c==='ALL'?'var(--ink)':colr(c),s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Weekly demand, actual and forecast">';
+ for(var g=0;g<=4;g++){var v=mx*g/4;s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="4" y="'+(y(v)+4)+'">'+Math.round(v).toLocaleString()+'</text>'}
+ var p='';act.forEach(function(v,i){p+=(i?'L':'M')+x(i)+','+y(v)});s+='<path d="'+p+'" fill="none" stroke="'+col+'" stroke-width="2"/>';
+ var up='',dn='';f.forEach(function(_,i){up+=(i?'L':'M')+x(N+i)+','+y(hi[i])});for(var i=12;i>=0;i--)dn+='L'+x(N+i)+','+y(lo[i]);
+ s+='<path d="'+up+dn+'Z" fill="'+col+'" opacity=".18"/>';
+ var fp='M'+x(N-1)+','+y(act[N-1]);f.forEach(function(v,i){fp+='L'+x(N+i)+','+y(v)});s+='<path d="'+fp+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="5 4"/>';
+ var d0=DATA.weeks.slice(-N);[0,13,26,39,51].forEach(function(i){s+='<text x="'+x(i)+'" y="'+(H-10)+'" text-anchor="middle">'+d0[i].slice(2,7)+'</text>'});
+ s+='<text x="'+x(N+6)+'" y="'+(H-10)+'" text-anchor="middle">forecast</text></svg>';document.getElementById('fcchart').innerHTML=s;
+ var q=function(a,b){return a.slice(b).reduce(function(s,v){return s+v},0)},last13=q(act,N-13),sum=q(f,0),prev=keys.reduce(function(s,k){return s+DATA.act[k].slice(-52,-39).reduce(function(a,b){return a+b},0)},0);
+ var mdl=c==='ALL'?'Best model per channel':DATA.fc[c].model;
+ document.getElementById('fckpi').innerHTML='<div class="kpi"><span class="k">13-week forecast</span><b>'+sum.toLocaleString()+' units</b></div><div class="kpi"><span class="k">vs last 13 weeks</span><b>'+((sum/last13-1)*100).toFixed(1)+'%</b></div><div class="kpi"><span class="k">vs same quarter last year</span><b>'+((sum/prev-1)*100).toFixed(1)+'%</b></div><div class="kpi"><span class="k">Model</span><b style="font-size:15px">'+mdl+'</b></div>'}
+// ---------- Inventory
+(function(){var months=DATA.inv.GT.m,W=370,H=210,m={l:38,r:8,t:8,b:26};
+ function line(key,mx,id){var x=function(i){return m.l+i/(months.length-1)*(W-m.l-m.r)},y=function(v){return m.t+(1-v/mx)*(H-m.t-m.b)};var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%">';
+  for(var g=0;g<=4;g++){var v=mx*g/4;s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--line)"/><text x="2" y="'+(y(v)+4)+'">'+(v*100).toFixed(0)+'%</text>'}
+  [0,6,12,18,23].forEach(function(i){s+='<text x="'+x(i)+'" y="'+(H-8)+'" text-anchor="'+(i===23?'end':'middle')+'">'+months[i].slice(2)+'</text>'});
+  CL.forEach(function(c){var p='';DATA.inv[c][key].forEach(function(v,i){p+=(i?'L':'M')+x(i)+','+y(v)});s+='<path d="'+p+'" fill="none" stroke="'+colr(c)+'" stroke-width="2"/>'});
+  document.getElementById(id).innerHTML=s+'</svg>'}
+ var mz=Math.max.apply(null,CL.map(function(c){return Math.max.apply(null,DATA.inv[c].zero)}))*1.1,mb=Math.max.apply(null,CL.map(function(c){return Math.max.apply(null,DATA.inv[c].bx)}))*1.1;
+ line('zero',mz,'zchart');line('bx',mb,'bchart');
+ document.getElementById('invleg').innerHTML=CL.map(function(c){return '<span><i class="dot" style="background:'+colr(c)+'"></i>'+c+'</span>'}).join('');
+ var h='<tr><th>Channel</th><th>Cover now</th><th>Need</th><th>Change</th><th>Stock effect</th></tr>';
+ CL.forEach(function(c){var o=OV[c],d=o.tgt-o.cov;h+='<tr><td><i class="dot" style="background:'+colr(c)+'"></i>'+NM[c]+'</td><td>'+o.cov.toFixed(1)+' wk</td><td>'+o.tgt.toFixed(1)+' wk</td><td class="'+(d<0?'ok':'warn')+'">'+(d>0?'+':'')+d.toFixed(1)+' wk</td><td>'+(d<0?'Release stock':'Add buffer')+'</td></tr>'});
+ document.getElementById('covtbl').innerHTML=h})();
+// ---------- Supply
+(function(){var p=DATA.po;document.getElementById('supkpi').innerHTML=
+ '<div class="kpi"><span class="k">POs received late</span><b>'+(p.late*100).toFixed(1)+'%</b></div>'+
+ '<div class="kpi"><span class="k">Flagged as disrupted</span><b>'+(p.disr_share*100).toFixed(1)+'%</b></div>'+
+ '<div class="kpi"><span class="k">Days late: disrupted vs normal</span><b>+'+p.dev_disr.toFixed(1)+' vs '+(Math.abs(p.dev_ok)<.05?'0.0':p.dev_ok.toFixed(1))+'</b></div>'+
+ '<div class="kpi"><span class="k">Qty received ÷ ordered</span><b>'+(p.fr*100).toFixed(1)+'%</b></div>';
+ var h='<tr><th>Supplier</th><th>POs</th><th>Late share</th><th>Disrupted</th><th>Avg days late</th><th>Lead-time std</th><th>Qty received</th></tr>';
+ DATA.sup.forEach(function(s){h+='<tr><td>'+s.Supplier_ID+'</td><td>'+s.pos+'</td><td>'+(s.late*100).toFixed(1)+'%</td><td>'+(s.disr*100).toFixed(1)+'%</td><td>'+s.dev.toFixed(2)+'</td><td>'+s.sd.toFixed(1)+' d</td><td>'+(s.fr*100).toFixed(1)+'%</td></tr>'});
+ document.getElementById('suptbl').innerHTML=h;
+ var Z={90:1.2816,91:1.3408,92:1.4051,93:1.4758,94:1.5548,95:1.6449,96:1.7507,97:1.8808,98:2.0537,99:2.3263};
+ function calc(){var sl=+document.getElementById('zsl').value,L=+document.getElementById('lt').value/7,sL=+document.getElementById('lsd').value/7,cv=+document.getElementById('cv').value/100;
+  document.getElementById('zslv').textContent=sl+'%';document.getElementById('ltv').textContent=document.getElementById('lt').value+' d';document.getElementById('lsdv').textContent=document.getElementById('lsd').value+' d';document.getElementById('cvv').textContent=document.getElementById('cv').value+'%';
+  var ss=Z[sl]*Math.sqrt(L*cv*cv+sL*sL),req=L+ss;
+  document.getElementById('bufout').innerHTML='<div class="kpi"><span class="k">Safety stock</span><b>'+ss.toFixed(2)+' weeks</b></div><div class="kpi" style="margin-top:8px"><span class="k">Pipeline + safety cover needed</span><b>'+req.toFixed(2)+' weeks</b></div><div class="k" style="margin-top:8px">Lead-time variability drives '+(100*sL*sL/(L*cv*cv+sL*sL)).toFixed(0)+'% of the variance. Cut supplier variability before adding stock.</div>'}
+ ['zsl','lt','lsd','cv'].forEach(function(i){document.getElementById(i).oninput=calc});calc()})();
+// ---------- Promotions
+(function(){var T=['Price Discount','Bundle','Feature Placement','Cashback','Visibility'],h='<tr><th>Channel</th>'+T.map(function(t){return '<th>'+t+'</th>'}).join('')+'<th>All</th></tr>';
+ var cell=function(v){if(v==null)return '<td>–</td>';var a=Math.min(Math.abs(v),.9)/.9*.55,c=v>=0?'31,122,77':'179,38,30';return '<td style="background:rgba('+c+','+a+')">'+(v>=0?'+':'')+Math.round(v*100)+'%</td>'};
+ CL.forEach(function(c){h+='<tr><td><i class="dot" style="background:'+colr(c)+'"></i>'+c+'</td>'+T.map(function(t){return cell(DATA.promo_ct[c][t])}).join('')+cell(DATA.promo_ch[c])+'</tr>'});
+ h+='<tr><td>All channels</td>'+T.map(function(t){return cell(DATA.promo_type[t])}).join('')+'<td></td></tr>';
+ document.getElementById('pmtbl').innerHTML=h;
+ document.getElementById('pmnote').textContent='Median sales-rate change during the campaign vs the 28 days before, for '+DATA.promo_n+' completed campaigns with valid dates. Indicative only: it does not remove trend or overlapping campaigns, and some cells have few campaigns.';
+ var a=['Plan e-commerce and modern trade promotions with stock set aside before launch: they show the largest lifts.','Use price discount and bundle as the default mechanics; visibility alone adds little in this data.','Treat negative or near-zero cells (for example GT price discount) as a reason to test, not a conclusion.','Feed the promotion calendar into the forecast as a driver once future plans are available; today the forecast does not use it.'];
+ document.getElementById('pmact').innerHTML=a.map(function(x){return '<li>'+x+'</li>'}).join('')})();
+// ---------- Framework
+(function(){var T=[['1','Decision','Net contribution','Contribution per unit × units delivered (file 07 margin)','Enterprise north star'],['1','Decision','GMROI','Annual contribution ÷ inventory at cost','Compares channels per rupee of stock'],['1','Decision','Fill rate','Delivered ÷ ordered units','Service side of the trade-off'],
+ ['2','Diagnostic','Forecast accuracy','WAPE and bias, 13 weeks','Explains excess stock and lost sales'],['2','Diagnostic','Weeks of cover vs need','Available stock ÷ weekly demand','Direct over/under-stock signal'],['2','Diagnostic','Stock-out rate','Share of snapshots at zero stock','Early warning before fill drops'],['2','Diagnostic','Cost-to-serve and margin %','Per-unit logistics, warehousing, commission, trade spend','Explains GMROI differences'],
+ ['3','Guardrail','Inventory health','Blocked plus expired ÷ stock','Blocks buying service with stock that expires'],['3','Guardrail','Supply reliability','Late PO share, lead-time spread','Sets the safety-stock floor']];
+ var h='<tr><th>Tier</th><th>Role</th><th>Metric</th><th>Definition</th><th>Why it matters</th></tr>';T.forEach(function(r){h+='<tr>'+r.map(function(c,i){return '<td style="text-align:left">'+c+'</td>'}).join('')+'</tr>'});document.getElementById('fwtbl').innerHTML=h;
+ var W=[['Contribution per unit (₹)',28.6,20.5,10.0,4.4],['GMROI',2.35,4.25,1.09,0.38],['Fill rate (%)',88.7,93.9,90.9,87.6],['Weeks of cover',7.4,3.2,5.7,7.1],['Zero-stock snapshots (%)',5.7,5.6,6.0,7.2]];
+ h='<tr><th>Metric</th><th>GT</th><th>MT</th><th>ECOM</th><th>QC</th></tr>';W.forEach(function(r){h+='<tr><td>'+r[0]+'</td>'+r.slice(1).map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>'});document.getElementById('wtbl').innerHTML=h;
+ var I=[['More cover','Fill rate: no gain above need','GMROI falls, stock value rises','Expiry risk rises'],['Better forecast accuracy','Fewer stock-outs','Less safety stock needed','Cover can be cut safely'],['Fulfilment fix','Fill rate rises','No extra stock','Contribution rises at once'],['Supplier variability falls','Safety stock falls','GMROI rises','Fill rate protected'],['Deep promotions','Demand spikes, stock-outs risk','Margin per unit falls','Forecast error rises']];
+ h='<tr><th>If this moves</th><th>Effect 1</th><th>Effect 2</th><th>Effect 3</th></tr>';I.forEach(function(r){h+='<tr>'+r.map(function(c){return '<td style="text-align:left">'+c+'</td>'}).join('')+'</tr>'});document.getElementById('intbl').innerHTML=h})();
+var start=(location.hash||'').slice(1);show(TABS.some(function(t){return t[0]===start})?start:'over');
+</script>
+</body>
+</html>
