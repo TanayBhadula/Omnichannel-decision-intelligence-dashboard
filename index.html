@@ -56,6 +56,7 @@ button.pre.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 <section class="card">
 <h2>1 · Choose a planning strategy</h2>
 <div class="row" id="presets"></div>
+<div class="row" style="margin-top:8px;align-items:center"><span class="k">Service level behind the cover need:</span><span id="slbtns" class="row"></span><span class="k" id="slnote"></span></div>
 <div class="two">
 <div><div class="k" style="margin-bottom:4px">Inventory cover target (weeks of demand)</div><div id="covers"></div></div>
 <div><div class="k" style="margin-bottom:4px">Fulfilment fix: fill-rate points added by process, not stock</div><div id="fixes"></div>
@@ -85,7 +86,7 @@ th:first-child,td:first-child{text-align:left}th{font-size:12px;color:var(--mute
 <section class="card">
 <h2>3 · Channel scorecard and guardrails</h2>
 <div class="tw"><table id="tbl"></table></div>
-<p class="k" style="margin:8px 0 0">Guardrail: stock cover must stay at or above the need from supplier lead-time variability (about 3 weeks at 95% service, a management choice). Fill rate is held at today’s level unless a fulfilment fix is set.</p>
+<p class="k" style="margin:8px 0 0">Guardrail: stock cover must stay at or above the need from supplier lead-time variability (about 3 weeks at 95% service; choose 90% to 99% above, it is a management choice). Fill rate is held at today’s level unless a fulfilment fix is set.</p>
 </section>
 
 <style>svg text{fill:var(--mute);font:11px system-ui}.two2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.two2{grid-template-columns:1fr}}</style>
@@ -177,7 +178,15 @@ ECOM:{w:1761,cm:9.9824,uc:75.5276,fill:0.9087,cover:5.7240,req:2.9457},
 QC:{w:2346,cm:4.4264,uc:75.5981,fill:0.8757,cover:7.0938,req:2.9452}};
 var NAME={GT:'General Trade',MT:'Modern Trade',ECOM:'E-commerce',QC:'Quick Commerce'};
 var P={'Status quo':{GT:7.4073,MT:3.1507,ECOM:5.7240,QC:7.0938},'Common cut (same % in every channel)':{GT:4.0512,MT:1.7232,ECOM:3.1306,QC:3.8798},'Differentiated (each to its need)':{GT:2.9509,MT:2.9716,ECOM:2.9457,QC:2.9452}};
-var st={cover:Object.assign({},P['Status quo']),fix:{GT:0,MT:0,ECOM:0,QC:0},carry:0};
+var ZSL={'90':1.2816,'95':1.645,'97.5':1.96,'99':2.3263},SL='95',LEAD=1.46;
+CH.forEach(function(c){C[c].req95=C[c].req;C[c].s=(C[c].req95-LEAD)/1.645});
+function setReq(){CH.forEach(function(c){C[c].req=LEAD+ZSL[SL]*C[c].s});
+ var base=P['Status quo'],bi=0,ni=0,d={};
+ CH.forEach(function(c){var k=C[c];bi+=base[c]*k.w*k.uc;ni+=k.req*k.w*k.uc;d[c]=k.req});
+ var r=1-ni/bi,cc={};CH.forEach(function(c){cc[c]=base[c]*(1-r)});
+ P['Common cut (same % in every channel)']=cc;P['Differentiated (each to its need)']=d}
+setReq();
+var st={cover:Object.assign({},P['Status quo']),fix:{GT:0,MT:0,ECOM:0,QC:0},carry:0,active:'Status quo'};
 function fill(c,cov,fix){return C[c].fill+fix/100}
 function calc(cov,fix,carry){var o={},T={cm:0,inv:0,net:0,ord:0,del:0};
  CH.forEach(function(c){var k=C[c],f=fill(c,cov[c],fix[c]),dem=k.w*52,cm=dem*f*k.cm,inv=cov[c]*k.w*k.uc,net=cm-carry*inv;
@@ -187,13 +196,14 @@ var L=function(x){return '₹'+(x/1e5).toFixed(1)+' L'};var K=function(x){return
 var pct=function(x){return (x*100).toFixed(1)+'%'};
 function build(){
  var pr=document.getElementById('presets');
- Object.keys(P).forEach(function(n){var b=document.createElement('button');b.className='pre';b.textContent=n;b.onclick=function(){st.cover=Object.assign({},P[n]);st.fix={GT:0,MT:0,ECOM:0,QC:0};sync();render(n)};pr.appendChild(b)});
+ Object.keys(P).forEach(function(n){var b=document.createElement('button');b.className='pre';b.textContent=n;b.onclick=function(){st.active=n;st.cover=Object.assign({},P[n]);st.fix={GT:0,MT:0,ECOM:0,QC:0};sync();render(n)};pr.appendChild(b)});
  var cv=document.getElementById('covers'),fx=document.getElementById('fixes');
  CH.forEach(function(c){
   cv.insertAdjacentHTML('beforeend','<div class="sl"><span><i class="dot" style="background:var(--'+c+')"></i>'+c+'</span><input type="range" id="cv'+c+'" min="1" max="10" step="0.1"><span id="cvv'+c+'"></span></div>');
   fx.insertAdjacentHTML('beforeend','<div class="sl"><span><i class="dot" style="background:var(--'+c+')"></i>'+c+'</span><input type="range" id="fx'+c+'" min="0" max="8" step="0.5"><span id="fxv'+c+'"></span></div>');
   document.getElementById('cv'+c).oninput=function(e){st.cover[c]=+e.target.value;render()};
   document.getElementById('fx'+c).oninput=function(e){st.fix[c]=+e.target.value;render()}});
+ var sb=document.getElementById('slbtns');['90','95','97.5','99'].forEach(function(k){var b=document.createElement('button');b.className='pre slb';b.textContent=k+'%';b.dataset.k=k;b.onclick=function(){SL=k;setReq();if(st.active!=='Status quo'&&P[st.active]){st.cover=Object.assign({},P[st.active]);st.fix={GT:0,MT:0,ECOM:0,QC:0};sync()}render(st.active)};sb.appendChild(b)});
  sync();render('Status quo')}
 function sync(){CH.forEach(function(c){document.getElementById('cv'+c).value=st.cover[c];document.getElementById('fx'+c).value=st.fix[c]})}
 function dl(v,base,fmt,goodUp){var d=v-base;if(Math.abs(d)<1e-9)return '<span class="d k">same as status quo</span>';
@@ -203,6 +213,7 @@ function render(active){
  var cur=calc(st.cover,st.fix,st.carry),base=calc(P['Status quo'],{GT:0,MT:0,ECOM:0,QC:0},st.carry);
  if(active){Array.prototype.forEach.call(document.querySelectorAll('button.pre'),function(b){b.classList.toggle('on',b.textContent===active)})}
  else Array.prototype.forEach.call(document.querySelectorAll('button.pre'),function(b){b.classList.remove('on')});
+ Array.prototype.forEach.call(document.querySelectorAll('button.slb'),function(b){b.classList.toggle('on',b.dataset.k===SL)});var nt=document.getElementById('slnote');if(nt)nt.textContent='Need at '+SL+'%: '+CH.map(function(c){return c+' '+C[c].req.toFixed(1)}).join(', ')+' wk. The 95% case is the one used in the deck.';
  var t=cur.t,b=base.t;
  document.getElementById('kpis').innerHTML=
   '<div class="kpi"><span class="k">Contribution / yr (file 07 margin)</span><b>'+L(t.net)+'</b>'+dl(t.net,b.net,L,true)+'</div>'+
@@ -229,7 +240,7 @@ function gm(cur){var mx=Math.max.apply(null,CH.map(function(c){return cur.ch[c].
  document.getElementById('gm').innerHTML=s+'</svg>'}
 function logic(cur,base){var br=CH.filter(function(c){return st.cover[c]<C[c].req-0.05});
  var dc=cur.t.cm-base.t.cm,rel=base.t.inv-cur.t.inv,risk=br.reduce(function(a,c){return a+cur.ch[c].cm},0);
- var verdict=br.length?'Reject: '+br.join(', ')+' below the cover needed for 95% service. Contribution at risk (exposure, not a forecast): '+L(risk)+' a year.':(rel>0?'Accept: '+L(rel)+' of stock released, GMROI '+base.t.g.toFixed(2)+' → '+cur.t.g.toFixed(2)+', no guardrail breached. Contribution is held at today’s level because history shows no fill-rate gain from stock above need.':(rel<0?'Check: stock rises by '+L(-rel)+' with no measured fill gain; GMROI falls.':'No change versus status quo.'));
+ var verdict=br.length?'Reject: '+br.join(', ')+' below the cover needed for '+SL+'% service. Contribution at risk (exposure, not a forecast): '+L(risk)+' a year.':(rel>0?'Accept: '+L(rel)+' of stock released, GMROI '+base.t.g.toFixed(2)+' → '+cur.t.g.toFixed(2)+', no guardrail breached. Contribution is held at today’s level because history shows no fill-rate gain from stock above need.':(rel<0?'Check: stock rises by '+L(-rel)+' with no measured fill gain; GMROI falls.':'No change versus status quo.'));
  var h='<ol style="margin:0;padding-left:20px"><li><b>Guardrails.</b> Cover at or above each channel’s need: <b class="'+(br.length?'bad':'ok')+'">'+(br.length?'breach in '+br.join(', '):'pass')+'</b>.</li>'+
  '<li><b>Net contribution.</b> '+L(cur.t.cm)+' a year ('+(dc>=0?'+':'−')+L(Math.abs(dc))+' vs status quo, from fulfilment fixes only).</li>'+
  '<li><b>GMROI.</b> '+cur.t.g.toFixed(2)+' vs '+base.t.g.toFixed(2)+' status quo.</li>'+
